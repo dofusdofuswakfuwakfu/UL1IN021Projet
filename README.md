@@ -2,3 +2,5 @@
 
 **Librairies utilisées :**
 - argon2-cffi
+- pygame
+- FastAPI
