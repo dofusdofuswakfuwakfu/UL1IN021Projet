@@ -9,7 +9,7 @@
     <body>
         <h1>Plumber Bros -- Création de compte</h1>
 
-        <form name="formulaire" method="post" target="_blank">
+        <form name="formulaire" method="post" target="_blank" action="welcome">
 
             <h2>Création du compte</h2>
             <div>
@@ -30,7 +30,8 @@
             </p>
             <br>
             
-            <input value="Valider les informations" type="button" onclick="validerCreation()">
+            <!-- Pour l'instant les verifications ne marchent pas, c'est normal car je test si les formulaires fonctionnent juste -->
+            <input value="Valider les informations" type="submit" onclick="validerCreation()">
             <p id="message"></p>
 
             <br><br>

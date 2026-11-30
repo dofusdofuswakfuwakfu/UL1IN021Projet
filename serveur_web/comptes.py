@@ -31,10 +31,8 @@ def afficher_cpt() -> None:
 
 def hash_mdp(mdp: str) -> str:
     """ Fonction de hash en utilisant la librairie argon2-cffi.
-        La compréhension du fonctionnement est hors de ma portée,
-        malheureusement...
     """
-    res = ph.hash(mdp)
+    res = ph.hash(mdp) # Magie
     return res
 
 def supprimer_cpt(pseudo: str) -> bool:
@@ -64,7 +62,7 @@ def se_connecter(pseudo: str, mdp: str) -> bool:
 
 # Tests
 # Le mot de passe de lolou est 123
-# Le mot de passe de haha est 123 aussi. 
+# Le mot de passe de haha est 123 aussi.
 if __name__ == '__main__':
     print(se_connecter('lolou', '123'))
     print(se_connecter('haha', '123'))
