@@ -21,7 +21,10 @@ def page_login(request:Request) -> str:
     return templates.TemplateResponse(request=request, name='compte_logIn.html')
 
 @app.post('/welcome')
-def page_bienvenue(request:Request, pseudo: str = Form(...), mot_de_passe: str = Form(...)) -> str:
+def page_bienvenue( request:Request,
+                    pseudo: str = Form(...),
+                    mot_de_passe: str = Form(...)
+    ) -> str:
     return templates.TemplateResponse(request=request, name='bienvenue.html', context={'pseudo': pseudo})
 
 if __name__ == '__main__':
