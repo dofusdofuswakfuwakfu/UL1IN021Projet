@@ -68,3 +68,4 @@ if __name__ == '__main__':
     print(se_connecter('haha', '123'))
     res = cur.execute("""SELECT cpt_mdp FROM COMPTE""")
     print(res.fetchall())
+    pass

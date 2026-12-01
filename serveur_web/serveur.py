@@ -25,4 +25,10 @@ def page_bienvenue(request:Request, pseudo: str = Form(...), mot_de_passe: str =
     return templates.TemplateResponse(request=request, name='bienvenue.html', context={'pseudo': pseudo})
 
 if __name__ == '__main__':
-    uvicorn.run(app)
+    uvicorn.run(
+        'serveur:app',
+        host="127.0.0.1",
+        port=8000,
+        reload=True,
+        reload_includes=['*.html', '*.css', '*.js']
+    )
