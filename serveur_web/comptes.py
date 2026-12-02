@@ -65,7 +65,10 @@ def se_connecter(pseudo: str, mdp: str) -> bool:
     res = cur.execute(f"""SELECT * FROM Compte WHERE
                         (cpt_pseudo = '{pseudo}')
                         """)
-    mdp_hashed = res.fetchone()[1]
+    cpt_user = res.fetchone()
+    if cpt_user == None:
+        return False
+    mdp_hashed = cpt_user[1]
     try:
         ph.verify(mdp_hashed, mdp)
         return True
@@ -85,4 +88,3 @@ if __name__ == '__main__':
     supprimer_cpt('compte1')
     supprimer_cpt('compte2')
     supprimer_cpt('miaou')
-    afficher_cpt()

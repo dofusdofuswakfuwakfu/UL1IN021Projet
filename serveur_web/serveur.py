@@ -4,6 +4,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
+from comptes import *
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -21,10 +22,17 @@ def page_login(request:Request) -> str:
     return templates.TemplateResponse(request=request, name='compte_logIn.html')
 
 @app.post('/welcome')
-def page_bienvenue( request:Request,
+async def page_bienvenue( request:Request,
                     pseudo: str = Form(...),
                     mot_de_passe: str = Form(...)
     ) -> str:
+    
+    # La vérification de l'unicité du pseudo n'est pas vérifié pour l'instant
+    # sur la page de création, mais dans tous les cas le compte n'est créé sur
+    # la base de données que quand c'est possible.
+    if creer_cpt(pseudo, mot_de_passe):
+        print(f'Le compte {pseudo} a été créé avec succès')
+
     return templates.TemplateResponse(request=request, name='bienvenue.html', context={'pseudo': pseudo})
 
 if __name__ == '__main__':
