@@ -25,12 +25,14 @@ def creer_cpt(pseudo: str, mdp: str) -> bool:
     """
 
     # Verification de l'unicité du pseudo
-    res = cur.execute(f"""SELECT * FROM Compte WHERE LOWER(cpt_pseudo) = '{pseudo.lower()}'""")
+    res = cur.execute("SELECT * FROM Compte WHERE LOWER(cpt_pseudo) = :pseudo", \
+                     {'pseudo' : pseudo.lower()})
     if res.fetchall() != []:
         return False
 
     nv_mdp = hash_mdp(mdp)
-    cur.execute(f"INSERT INTO Compte VALUES('{pseudo}', '{nv_mdp}', 0, 0)")
+    params = {'pseudo': pseudo.lower().strip(), 'mdp': nv_mdp}
+    cur.execute("INSERT INTO Compte VALUES(:pseudo, :mdp, 0, 0)", params)
     con.commit()
     return True
 
@@ -54,7 +56,8 @@ def supprimer_cpt(pseudo: str) -> bool:
         TODO: mettre à jour la base de données niveaux
         lorsque le compte est supprimé.
     """
-    res = cur.execute(f"DELETE FROM Compte WHERE cpt_pseudo = '{pseudo}'")
+    params = {'pseudo' : pseudo}
+    res = cur.execute("DELETE FROM Compte WHERE cpt_pseudo = :pseudo", params)
     con.commit()
     return True
 
@@ -62,9 +65,9 @@ def se_connecter(pseudo: str, mdp: str) -> bool:
     """ Retourne True si le pseudo et le mot de passe correspondent dans la BD,
         False sinon.
     """
-    res = cur.execute(f"""SELECT * FROM Compte WHERE
-                        (cpt_pseudo = '{pseudo}')
-                        """)
+    res = cur.execute("""SELECT * FROM Compte WHERE
+                        (cpt_pseudo = ':pseudo')
+                        """, {'pseudo' : pseudo})
     cpt_user = res.fetchone()
     if cpt_user == None:
         return False
@@ -88,3 +91,4 @@ if __name__ == '__main__':
     supprimer_cpt('compte1')
     supprimer_cpt('compte2')
     supprimer_cpt('miaou')
+    afficher_cpt()
