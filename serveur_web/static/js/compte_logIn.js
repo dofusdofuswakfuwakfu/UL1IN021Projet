@@ -7,29 +7,16 @@ function validerCreation(){
 
     if (pseudoUtilisateur.trim() === "") {
       alert("Veuillez saisir un pseudo");
-        return;
+      return false;
     }
     if (!regex.test(mdp1)){
-      alert('Mot de passe invalide')
-        document.getElementById("criteres").style.color = "red"
-        return;
+      alert("Mot de passe invalide");
+      document.getElementById("criteres").style.color = "red";
+      return false;
     }
 
     if (mdp1 !== mdp2) {
-      alert('Les mots de passe ne correspondent pas')
-      return;
-    }
-    
-    else {
-      fetch("/creation", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            pseudo: pseudoUtilisateur,
-            mdp1: mdp1,
-        })
-    })
+      alert('Les mots de passe ne correspondent pas');
+      return false;
     }
 }

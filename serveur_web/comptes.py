@@ -1,9 +1,21 @@
 import sqlite3
 from argon2 import PasswordHasher
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
 
 ph = PasswordHasher()
-con = sqlite3.connect('comptes.db')
+con = sqlite3.connect(Path(BASE_DIR, 'comptes.db'))
 cur = con.cursor()
+
+cur.execute("""CREATE TABLE IF NOT EXISTS Compte(
+            cpt_pseudo VARCHAR(20),
+            cpt_mdp VARCHAR(255),
+            cpt_score_j INT,
+            cpt_score_c INT,
+            PRIMARY KEY (cpt_pseudo)
+            );""")
+# TODO Table niveaux, et peut-être table sessions de jeu s'il y a le temps
 
 def creer_cpt(pseudo: str, mdp: str) -> bool:
     """ Fonction pour créer un compte à partir d'un pseudo et un mot de
@@ -13,12 +25,14 @@ def creer_cpt(pseudo: str, mdp: str) -> bool:
     """
 
     # Verification de l'unicité du pseudo
-    res = cur.execute(f"""SELECT * FROM Compte WHERE LOWER(cpt_pseudo) = '{pseudo.lower()}'""")
+    res = cur.execute("SELECT * FROM Compte WHERE LOWER(cpt_pseudo) = :pseudo", \
+                     {'pseudo' : pseudo.lower()})
     if res.fetchall() != []:
         return False
 
     nv_mdp = hash_mdp(mdp)
-    cur.execute(f"INSERT INTO Compte VALUES('{pseudo}', '{nv_mdp}', NULL, NULL, 0, 0)")
+    params = {'pseudo': pseudo.lower().strip(), 'mdp': nv_mdp}
+    cur.execute("INSERT INTO Compte VALUES(:pseudo, :mdp, 0, 0)", params)
     con.commit()
     return True
 
@@ -40,9 +54,10 @@ def supprimer_cpt(pseudo: str) -> bool:
         Retourne True si la suppression est réussie, False sinon.
         
         TODO: mettre à jour la base de données niveaux
-        lorsque le compte est supprimé. 
+        lorsque le compte est supprimé.
     """
-    res = cur.execute(f"DELETE FROM Compte WHERE cpt_pseudo = '{pseudo}'")
+    params = {'pseudo' : pseudo}
+    res = cur.execute("DELETE FROM Compte WHERE cpt_pseudo = :pseudo", params)
     con.commit()
     return True
 
@@ -50,10 +65,13 @@ def se_connecter(pseudo: str, mdp: str) -> bool:
     """ Retourne True si le pseudo et le mot de passe correspondent dans la BD,
         False sinon.
     """
-    res = cur.execute(f"""SELECT * FROM Compte WHERE
-                        (cpt_pseudo = '{pseudo}')
-                        """)
-    mdp_hashed = res.fetchone()[1]
+    res = cur.execute("""SELECT * FROM Compte WHERE
+                        (cpt_pseudo = ':pseudo')
+                        """, {'pseudo' : pseudo})
+    cpt_user = res.fetchone()
+    if cpt_user == None:
+        return False
+    mdp_hashed = cpt_user[1]
     try:
         ph.verify(mdp_hashed, mdp)
         return True
@@ -61,10 +79,16 @@ def se_connecter(pseudo: str, mdp: str) -> bool:
         return False
 
 # Tests
-# Le mot de passe de lolou est 123
-# Le mot de passe de haha est 123 aussi.
 if __name__ == '__main__':
-    print(se_connecter('lolou', '123'))
-    print(se_connecter('haha', '123'))
-    res = cur.execute("""SELECT cpt_mdp FROM COMPTE""")
-    print(res.fetchall())
+    afficher_cpt()
+    creer_cpt('compte1', 'l123456789')
+    creer_cpt('compte2', 'hathathat1')
+    creer_cpt('miaou', 'l123456789')
+    afficher_cpt()
+    print(se_connecter('compte1', 'l123456789'))
+    print(se_connecter('miaou', 'l123456789'))
+    print(se_connecter('compte1', 'hathathat1'))
+    supprimer_cpt('compte1')
+    supprimer_cpt('compte2')
+    supprimer_cpt('miaou')
+    afficher_cpt()
