@@ -18,6 +18,11 @@ class Player:
         """ Applique un changement du joystick au joueur """
         self.acc.x = joystick[0]
 
+    def death(self, spawn: tuple[float, float]):
+        """ Lors de la mort, ramène le joueur au spawn point """
+        self.pos = spawn
+        self.dir = Vector(0, 0)
+
     def update(self, dt = 1 / 30):
         """ Calcule la position du joueur après {dt} secondes """
         self.dir += self.acc * dt
