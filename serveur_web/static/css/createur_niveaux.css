@@ -1,0 +1,20 @@
+#pile_canvas {
+  position: relative;
+}
+
+#pile_canvas canvas {
+    position: absolute;
+    top: 0;
+    bottom: 768;
+    left: 0;
+    right: 0;
+    margin: auto;
+}
+
+#canvasNiv {
+  z-index: 1;
+}
+
+#canvasGrille {
+  z-index: 2;
+}

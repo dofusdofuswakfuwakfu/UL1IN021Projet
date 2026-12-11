@@ -21,6 +21,10 @@ def page_creation(request:Request) -> str:
 def page_login(request:Request) -> str:
     return templates.TemplateResponse(request=request, name='compte_logIn.html')
 
+@app.get('/level_creator')
+def page_login(request:Request) -> str:
+    return templates.TemplateResponse(request=request, name='createur_niveaux.html')
+
 @app.post('/welcome')
 async def page_bienvenue( request:Request,
                     pseudo: str = Form(...),
