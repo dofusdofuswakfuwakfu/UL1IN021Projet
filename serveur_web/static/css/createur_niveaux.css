@@ -1,20 +1,36 @@
-#pile_canvas {
-  position: relative;
+body {
+    margin: 0;
 }
 
-#pile_canvas canvas {
+.main {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.pile_canvas {
+    flex: 1;
+    width: 85vw;
+    height: 768px;
+    position: relative;
+    overflow: auto;
+}
+
+.pile_canvas canvas {
     position: absolute;
-    top: 0;
-    bottom: 768;
-    left: 0;
-    right: 0;
-    margin: auto;
 }
 
 #canvasNiv {
-  z-index: 1;
+    z-index: 1;
 }
 
 #canvasGrille {
-  z-index: 2;
+    z-index: 2;
+}
+
+.barre_laterale {
+    flex: 0 0 15vw;
+    height: 100%;
+    background-color: #DCDCDC;
 }

@@ -5,6 +5,8 @@ var ctxGrille = c_grille.getContext("2d");
 
 var w = c.width;
 var h = c.height;
+var n_lig = 16;
+var n_col = 128;
 
 var grille = false;
 var stylo = false;
@@ -20,17 +22,17 @@ document.addEventListener('mouseup', finir_dessin);
 function dessiner_grille(ctx){
     if (grille == false) {
         grille = true;
-        for(let i = 1; i <= 16; i++){
+        for(let i = 1; i <= n_lig; i++){
             ctx.beginPath();
-            ctx.moveTo(0, i*h/16);
-            ctx.lineTo(w, i*h/16);
+            ctx.moveTo(0, i*h/n_lig);
+            ctx.lineTo(w, i*h/n_lig);
             ctx.stroke();
             }
 
-        for(let i = 1; i <= 17; i++){
+        for(let i = 1; i <= n_col; i++){
             ctx.beginPath();
-            ctx.moveTo(i*w/17, 0);
-            ctx.lineTo(i*w/17, h);
+            ctx.moveTo(i*w/n_col, 0);
+            ctx.lineTo(i*w/n_col, h);
             ctx.stroke();
             }
         ctx.beginPath()
@@ -55,8 +57,8 @@ function finir_dessin(){
 }
 
 function dessiner(e) {
-    var posX = e.clientX - c.offsetLeft;
-    var posY = e.clientY - c.offsetTop; 
+    var posX = e.clientX - c.getBoundingClientRect().left;
+    var posY = e.clientY - c.getBoundingClientRect().top; 
     document.getElementById('positionSouris').textContent = `${posX}, ${posY}`;
     if (!stylo) return;
     if (mode == 'dessin') {
