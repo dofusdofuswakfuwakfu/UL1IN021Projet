@@ -32,4 +32,6 @@ class Player:
 
         self.acc.x *= 0.8 * dt
         self.pos += self.dir * dt
+        npos = self.pos * self.dir * dt
+        
         return self.pos
