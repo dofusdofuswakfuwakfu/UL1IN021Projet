@@ -9,22 +9,26 @@ class Player:
         self.pos = Vector(0, 0)
         self.dir = Vector(0, 0)
         self.acc = Vector(0, FORCE_GRAVITY)
+        self.in_air = False
 
     def jump(self):
         """ Prépare un saut en changant l'accélération"""
+        if self.in_air:
+            return
         self.dir.y = FORCE_JUMP
+        self.in_air = True
 
     def move(self, joystick: tuple[float,float]):
         """ Applique un changement du joystick au joueur """
-        self.acc.x = joystick[0]
+        self.dir.x = joystick[0]
 
     def update(self, dt = 1 / 30):
         """ Calcule la position du joueur après {dt} secondes """
         self.dir += self.acc * dt
-        print(self.dir)
         if self.dir.y > TERMINAL_VELOCITY:
             self.dir.y = TERMINAL_VELOCITY
+            print("buh", self.dir.y);
+            self.in_air = False # TODO: collisions quand on aura un niveau
 
-        self.acc.x *= 0.8 * dt
         self.pos += self.dir * dt
         return self.pos

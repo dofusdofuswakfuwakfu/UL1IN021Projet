@@ -39,6 +39,6 @@ while r:
     rect = (p.pos.x, p.pos.y, 12, 12)
     p.move(d)
     p.update()
-    pygame.draw.rect(screen, (255,255,255), rect)
+    pygame.draw.rect(screen, (255,0,255) if p.in_air else (255, 255, 255), rect)
     pygame.display.flip()
 
