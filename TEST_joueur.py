@@ -6,10 +6,13 @@ ECRAN = (256, 240) # rien a voir avec une console n*ntendo
 
 import pygame
 from player import Player
+from serveur_web.level import Niveau
 pygame.init()
 
 
 p = Player()
+lvl = Niveau()
+lvl.etendre(16)
 pygame.display.set_caption("スーパーブロス")
 screen = pygame.display.set_mode(ECRAN)
 framerate = pygame.time.Clock()
@@ -38,7 +41,7 @@ while r:
 
     rect = (p.pos.x, p.pos.y, 12, 12)
     p.move(d)
-    p.update()
-    pygame.draw.rect(screen, (255,0,255) if p.in_air else (255, 255, 255), rect)
+    p.update(lvl)
+    pygame.draw.rect(screen, (255,0,255) if lvl.collision(p.pos) else (255, 255, 255), rect)
     pygame.display.flip()
 

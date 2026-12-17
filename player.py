@@ -16,6 +16,7 @@ class Player:
         if self.in_air:
             return
         self.dir.y = FORCE_JUMP
+        self.pos += self.dir * (1/60)
         self.in_air = True
 
     def move(self, joystick: tuple[float,float]):
@@ -27,15 +28,15 @@ class Player:
         self.pos = spawn
         self.dir = Vector(0, 0)
 
-    def update(self, dt = 1 / 30):
+    def update(self, level, dt = 1 / 30):
         """ Calcule la position du joueur après {dt} secondes """
         self.dir += self.acc * dt
         if self.dir.y > TERMINAL_VELOCITY:
             self.dir.y = TERMINAL_VELOCITY
-            print("buh", self.dir.y);
             self.in_air = False # TODO: collisions quand on aura un niveau
 
-        self.pos += self.dir * dt
-        npos = self.pos * self.dir * dt
-        
+        npos = self.pos + self.dir * dt
+        self.pos.x = npos.x
+        if not level.collision(npos):
+            self.pos = npos
         return self.pos
