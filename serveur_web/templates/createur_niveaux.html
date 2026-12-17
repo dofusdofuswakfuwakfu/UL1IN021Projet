@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <title>Créateur de niveaux</title>
+        <meta charset="utf-8">
+        <link href="static/css/createur_niveaux.css" rel="stylesheet">
+        <script src="static/js/createur_niveaux.js" defer type="text/javascript"></script>
+    </head>
+    <body>
+        <div class="main">
+            <div class="barre_laterale">
+                <button id="btn_reinit" onclick="reinit(ctx)"> Effacer tout </button>
+                <button id="btn_grille" onclick="dessiner_grille(ctxGrille)"> Activer/Desactiver la grille </button>
+                <button id="btn_effaceur" onclick="activer_effaceur()"> Effaceur </button>
+                <button id="btn_bloc1" onclick="activer_dessin(1)"> Bloc 1 </button>
+                <button id="btn_bloc2" onclick="activer_dessin(2)"> Bloc 2 </button>
+                <button id="btn_bloc3" onclick="activer_dessin(3)"> Bloc 3 </button>
+                <div class="dev_mode">
+                    <p id="positionSouris"> Position </p>
+                </div>
+            </div>
+            <div class="pile_canvas">
+                <canvas id="canvasNiv" width="6144" height="768"> </canvas>
+                <canvas id="canvasGrille" width="6144" height="768"> </canvas>
+            </div>
+        </div>
+    </body>
