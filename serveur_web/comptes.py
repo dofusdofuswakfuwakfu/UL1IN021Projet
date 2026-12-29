@@ -1,6 +1,8 @@
+
 import sqlite3
 from argon2 import PasswordHasher
 from pathlib import Path
+import uuid
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -11,13 +13,20 @@ class Comptes:
         self.con = sqlite3.connect(Path(BASE_DIR, database))
         self.cur = self.con.cursor()
 
+        self.cur.execute("""
+        CREATE TABLE IF NOT EXISTS Ticket(
+            token               BLOB,
+            pseudo              VARCHAR(20),
+            PRIMARY KEY         (token)
+        );
+        """);
         self.cur.execute("""CREATE TABLE IF NOT EXISTS Compte(
-            cpt_pseudo VARCHAR(20),
-            cpt_mdp VARCHAR(255),
-            cpt_score_j INT,
-            cpt_score_c INT,
-            PRIMARY KEY (cpt_pseudo)
-            );""")
+            cpt_pseudo          VARCHAR(20),
+            cpt_mdp             VARCHAR(255),
+            cpt_score_j         INT,
+            cpt_score_c         INT,
+            PRIMARY KEY         (cpt_pseudo)
+        );""")
 
     def __str__(self) -> list:
         """ Affiche l'ensemble de comptes crées sur le site.
@@ -53,26 +62,40 @@ class Comptes:
             lorsque le compte est supprimé.
         """
         params = {'pseudo' : pseudo}
+        # TODO: supprimer les tickets associé à l'utilisateur
         res = self.cur.execute("DELETE FROM Compte WHERE cpt_pseudo = :pseudo", params)
         self.con.commit()
         return True
+    
+    # XXX: créer un compte devrait probablement donner un ticket à l'utilisateur
+    def nouveau_ticket(self, pseudo: str) -> uuid.UUID:
+        ticket = uuid.uuid7()
 
-    def se_connecter(self, pseudo: str, mdp: str) -> bool:
-        """ Retourne True si le pseudo et le mot de passe correspondent dans la BD,
-            False sinon.
+        self.cur.execute("INSERT INTO Ticket VALUES (:ticket, :pseudo)", {
+            'ticket': ticket.bytes,
+            'pseudo': pseudo
+        })
+        self.con.commit()
+        return ticket
+
+    def se_connecter(self, pseudo: str, mdp: str) -> uuid.UUID | NoneType:
+        """ Retourne un nouveau jeton/UUID (qui est donc toujours 'truthy') 
+        si le pseudo et le mot de passe correspondent dans la BD, None 
+        sinon.
         """
+        print("un petit login")
         res = self.cur.execute("""SELECT * FROM Compte WHERE
                                 (cpt_pseudo = :pseudo)
                                 """, {'pseudo' : pseudo})
         cpt_user = res.fetchone()
         if cpt_user == None:
-            return False
+            return None
         mdp_hashed = cpt_user[1]
         try:
             ph.verify(mdp_hashed, mdp)
-            return True
+            return self.nouveau_ticket(pseudo)
         except Exception:
-            return False
+            return None
 
 # Tests
 if __name__ == '__main__':
