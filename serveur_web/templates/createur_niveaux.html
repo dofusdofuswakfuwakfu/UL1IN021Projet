@@ -16,21 +16,42 @@
                 <button id="btn_reinit" onclick="reinit()"> Effacer tout </button>
                 
                 <h2>Outils</h2>
-                <button id="btn_effaceur" onclick="activer_dessin(0)"> Effaceur </button>
+                <button id="btn_effaceur" onclick="activer_dessin(-1)"> Effaceur </button>
 
                 <h2>Blocs</h2>
                 <div class="blocs">
-                    <button id="btn_bloc1" onclick="activer_dessin(1)"> Bloc 1 </button>
-                    <button id="btn_bloc2" onclick="activer_dessin(2)"> Bloc 2 </button>
-                    <button id="btn_bloc3" onclick="activer_dessin(3)"> Bloc 3 </button>
+                    <button id="btn_bloc0" onclick="activer_dessin(0)">
+                        <img id="bloc0" src="static/images/blocs/bloc_0.png" width="24" height="24" loading="lazy">
+                    </button>
+                    <button id="btn_bloc1" onclick="activer_dessin(1)">
+                        <img id="bloc1" src="static/images/blocs/bloc_1.png" width="24" height="24" loading="lazy">
+                    </button>
+                    <button id="btn_bloc2" onclick="activer_dessin(2)">
+                        <img id="bloc2" src="static/images/blocs/bloc_2.png" width="24" height="24" loading="lazy">
+                    </button>
+                    <button id="btn_bloc3" onclick="activer_dessin(3)">
+                        <img id="bloc3" src="static/images/blocs/bloc_3.png" width="24" height="24" loading="lazy">
+                    </button>
+                    <button id="btn_bloc4" onclick="activer_dessin(4)">
+                        <img id="bloc4" src="static/images/blocs/bloc_4.png" width="24" height="24" loading="lazy">
+                    </button>
+                    <button id="btn_bloc5" onclick="activer_dessin(5)">
+                        <img id="bloc5" src="static/images/blocs/bloc_5.png" width="24" height="24" loading="lazy">
+                    </button>
+                    <button id="btn_bloc6" onclick="activer_dessin(6)">
+                        <img id="bloc6" src="static/images/blocs/bloc_6.png" width="24" height="24" loading="lazy">
+                    </button>
                 </div>
 
                 <h2>Détails</h2>
 
                 <label for="canvasWidth"> Largeur (blocs) : </label>
                 <input type="number" id="canvasWidth" min="12" max="256" value="128">
-                <br>
+
+                <h2>Exporter/Importer</h2>
+
                 <button id="btn_exporter" onclick="exporter()"> Exporter </button>
+                <input id="btn_importer" type="file" accept=".csv">
 
                 <!-- Test -->
                 <div class="dev_mode">

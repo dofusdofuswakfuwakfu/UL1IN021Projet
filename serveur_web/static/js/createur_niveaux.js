@@ -16,9 +16,26 @@ var grille = false;
 var stylo = false;
 
 var blocs = creer_tableau(n_col); // Tilemap
+var bloc0 = document.getElementById("bloc0"); // Vraiment pas très beau mon code
+var bloc1 = document.getElementById("bloc1");
+var bloc2 = document.getElementById("bloc2");
+var bloc3 = document.getElementById("bloc3");
+var bloc4 = document.getElementById("bloc4");
+var bloc5 = document.getElementById("bloc5");
+var bloc6 = document.getElementById("bloc6");
 
-const clrs = ['white', 'brown', 'green', 'blue']; // TODO: Sprites des blocs
-var clr_actuel = 1;
+var csvInput = document.getElementById('btn_importer');
+
+// -1   VIDE
+// 0    DEBUT DU NIVEAU
+// 1    VENTOUSE (TETE) (FIN/DRAPEAU)
+// 2    VENTOUSE (MANCHE)
+// 3    EAU (SURFACE) (OBSTACLE)
+// 4    EAU (PROFONDEUR) (OBSTACLE)
+// 5    POUBELLES (OBSTACLE)
+// 6    BRIQUES
+const clrs = [bloc0, bloc1, bloc2, bloc3, bloc4, bloc5, bloc6];
+var clr_actuel = 6; // TODO: Limiter le placement des blocs 0 (spawn) et 1 (fin)
 
 c.addEventListener("pointerdown", debut_dessin);
 c.addEventListener("pointermove", deplacer);
@@ -28,6 +45,7 @@ c.addEventListener("pointercancel", finir_dessin);
 window.addEventListener("resize", adapter_canvas);
 
 largeurInput.addEventListener("change", changer_largeur);
+csvInput.addEventListener("change", importer);
 
 adapter_canvas();
 
@@ -36,7 +54,7 @@ function creer_tableau(largeur) {
     for (let y = 0; y < n_lig; y++) {
         tableau.push([]);
         for (let x = 0; x < largeur; x++) {
-            tableau[y].push(0);
+            tableau[y].push(-1);
         }
     }
     return tableau;
@@ -93,9 +111,10 @@ function afficher_blocs() {
     ctx.clearRect(0, 0, w, h);
     for (let y = 0; y < n_lig; y++) {
         for (let x = 0; x < n_col; x++) {
-            if (blocs[y][x] != 0) {
-                ctx.fillStyle = clrs[blocs[y][x]];
-                ctx.fillRect(
+            if (blocs[y][x] != -1) {
+                var img = clrs[blocs[y][x]];
+                ctx.drawImage(
+                    img,
                     x * tailleBloc,
                     y * tailleBloc,
                     tailleBloc,
@@ -149,10 +168,10 @@ function finir_dessin(){
 }
 
 function dessiner(e) {
-    let curseur = pos_curseur(e)[1]
+    let curseur = pos_curseur(e)[1];
 
-    let x = curseur[0]
-    let y = curseur[1]
+    let x = curseur[0];
+    let y = curseur[1];
     
     if (!stylo) return;
 
@@ -166,15 +185,15 @@ function dessiner(e) {
 }
 
 function deplacer(e) {
-    let curseur = pos_curseur(e)[1]
+    let curseur = pos_curseur(e)[1];
 
-    let x = curseur[0]
-    let y = curseur[1]
+    let x = curseur[0];
+    let y = curseur[1];
 
     document.getElementById("positionSouris").textContent =
         "Position : " + x + ", " + y;
     
-    dessiner(e)
+    dessiner(e);
 }
 
 function pos_curseur(e){
@@ -186,14 +205,14 @@ function pos_curseur(e){
     var x = Math.floor(posX / tailleBloc);
     var y = Math.floor(posY / tailleBloc);
 
-    return [[posX, posY], [x, y]]
+    return [[posX, posY], [x, y]];
 }
 
 function activer_dessin(i) {
     clr_actuel = i;
 }
 
-function convertir_csv(tilemap) {
+function convertir_to_csv(tilemap) {
     var csv_sortie = "";
     for (let lig of tilemap) {
         csv_sortie += lig.toString() + "\n";
@@ -201,7 +220,44 @@ function convertir_csv(tilemap) {
     return csv_sortie;
 }
 
+function convertir_to_array(csv) {
+    var array_sortie = [];
+    var lignes = csv.split("\n");
+    lignes.pop();
+
+    for (let lig of lignes) {
+        array_sortie.push(lig.split(","));
+    }
+
+    // Conversion en int, peut-etre pas necessaire ?
+    for (let i = 0; i < array_sortie.length; i++) {
+        for (let j = 0; j < array_sortie[0].length; j++) {
+            array_sortie[i][j] = Number(array_sortie[i][j]);
+        }
+    }
+
+    return array_sortie;
+}
+
 function exporter() {
-    let csv = convertir_csv(blocs);
+    let csv = convertir_to_csv(blocs);
     console.log(csv);
+}
+
+function importer(event) {
+    const file = event.target.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const csvData = e.target.result;
+
+        var tilemap_import = convertir_to_array(csvData);
+        largeurInput.value = tilemap_import[0].length;
+
+        n_col = largeurInput.value;
+        blocs = tilemap_import;
+        afficher_blocs();
+    }
+    if (file) {
+        reader.readAsText(file);
+    }
 }
