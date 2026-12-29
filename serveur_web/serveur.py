@@ -26,6 +26,8 @@ def page_login(request:Request) -> str:
 def page_login(request:Request) -> str:
     return templates.TemplateResponse(request=request, name='createur_niveaux.html')
 
+# TODO: route pour envoyer un niveau
+
 @app.post('/welcome')
 async def page_bienvenue( request:Request,
                     pseudo: str = Form(...),
@@ -36,8 +38,14 @@ async def page_bienvenue( request:Request,
     # sur la page de création, mais dans tous les cas le compte n'est créé sur
     # la base de données que quand c'est possible.
     if cpt.creer(pseudo, mot_de_passe):
-        print(f'Le compte {pseudo} a été créé avec succès')
+        ticket = cpt.se_connecter(pseudo, mot_de_passe) # celui la passe crème.
 
+        print(f'Le compte {pseudo} a été créé avec succès')
+        resp = templates.TemplateResponse(request=request, name='bienvenue.html', context={'pseudo':str(ticket)})
+        resp.set_cookie(key="jeton-utilisateur", value=str(ticket))
+        return resp
+
+    # TODO: remplacer ça avec un beau message d'erreur
     return templates.TemplateResponse(request=request, name='bienvenue.html', context={'pseudo': pseudo})
 
 if __name__ == '__main__':
