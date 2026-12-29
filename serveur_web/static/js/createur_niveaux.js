@@ -14,19 +14,14 @@ var n_col = Number(largeurInput.value);
 
 var grille = false;
 var stylo = false;
-var mode = 'dessin';
 
 var blocs = creer_tableau(n_col); // Tilemap
 
 const clrs = ['white', 'brown', 'green', 'blue']; // TODO: Sprites des blocs
-var clr_actuel = 1; // Le 0 sera désigné pour l'effaceur
+var clr_actuel = 1;
 
 c.addEventListener("pointerdown", debut_dessin);
-c.addEventListener("pointermove", function(e) {
-    if (stylo) {
-        dessiner(e);
-    }
-});
+c.addEventListener("pointermove", deplacer);
 c.addEventListener("pointerup", finir_dessin);
 c.addEventListener("pointercancel", finir_dessin);
 
@@ -154,14 +149,10 @@ function finir_dessin(){
 }
 
 function dessiner(e) {
-    var cl_rect = c.getBoundingClientRect();
-    var posX = e.clientX - cl_rect.left;
-    var posY = e.clientY - cl_rect.top;
+    let curseur = pos_curseur(e)[1]
 
-    var x = Math.floor(posX / tailleBloc);
-    var y = Math.floor(posY / tailleBloc);
-
-    document.getElementById("positionSouris").textContent = x + ", " + y;
+    let x = curseur[0]
+    let y = curseur[1]
     
     if (!stylo) return;
 
@@ -169,21 +160,48 @@ function dessiner(e) {
         return;
     }
 
-    if (mode == 'dessin') {
-        blocs[y][x] = clr_actuel;
-    }
-    else if (mode == 'effaceur') {
-    blocs[y][x] = 0;
-    }
+    blocs[y][x] = clr_actuel;
     
     afficher_blocs();
 }
 
+function deplacer(e) {
+    let curseur = pos_curseur(e)[1]
+
+    let x = curseur[0]
+    let y = curseur[1]
+
+    document.getElementById("positionSouris").textContent =
+        "Position : " + x + ", " + y;
+    
+    dessiner(e)
+}
+
+function pos_curseur(e){
+    var cl_rect = c.getBoundingClientRect();
+
+    var posX = e.clientX - cl_rect.left;
+    var posY = e.clientY - cl_rect.top;
+
+    var x = Math.floor(posX / tailleBloc);
+    var y = Math.floor(posY / tailleBloc);
+
+    return [[posX, posY], [x, y]]
+}
+
 function activer_dessin(i) {
-    mode = 'dessin';
     clr_actuel = i;
 }
 
-function activer_effaceur() {
-    mode = 'effaceur';
+function convertir_csv(tilemap) {
+    var csv_sortie = "";
+    for (let lig of tilemap) {
+        csv_sortie += lig.toString() + "\n";
+    }
+    return csv_sortie;
+}
+
+function exporter() {
+    let csv = convertir_csv(blocs);
+    console.log(csv);
 }
