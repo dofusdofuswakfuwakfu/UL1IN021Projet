@@ -10,13 +10,15 @@ NB_BLOCS    = 7
 
 class Tile:
 
-    def __init__(self, nb, img = None, collisions = True, obstacle = False):
+    def __init__(self, nb, img = None, proprietes={
+        'collisions': False,
+        'obstacle': False,
+        'victoire': False}):
         self.id = nb
         self.img = img
-        self.collisions = collisions
-        self.obstacle = obstacle
+        self.proprietes = proprietes
     
-    def afficher(self, pos, surface):
+    def afficher(self, pos: tuple[int, int], surface: pygame.Surface):
         """ Affiche le tile sur une surface.
             Ne fait rien si le bloc est -1, ou si l'image n'est pas fournie.
         """
@@ -27,7 +29,7 @@ class Tile:
 
 class Tilemap:
 
-    def __init__(self, nom_fichier = None, height = 16):
+    def __init__(self, nom_fichier: str = None, height: int = 16):
         self.value = []
         self.height = height
         self.imgs_blocs = []
@@ -41,7 +43,7 @@ class Tilemap:
                 self.value.append([])
         self.width = len(self.value[0])
 
-    def maj_tilemap(self, nom_fichier):
+    def maj_tilemap(self, nom_fichier: str):
         """ Met à jour la valeur du tilemap à partir du nom
             d'un fichier. 
         """
@@ -63,7 +65,7 @@ class Tilemap:
             path = Path(BASE_DIR, f'static/images/blocs/bloc_{i}.png')
             self.imgs_blocs.append(pygame.image.load(str(path)))
     
-    def afficher(self, surface):
+    def afficher(self, surface: pygame.Surface):
         """ Affiche le niveau sur une surface. """
         for y, _ in enumerate(self.value):
             for x, _ in enumerate(self.value[0]):
@@ -77,8 +79,8 @@ class Tilemap:
             for y in range(self.height):
                 self.value[y].append(Tile(-1))
     
-    def chercher_debut(self) -> Tuple(int, int):
-        """ Retourne la position du début du joueur """
+    def chercher_debut(self) -> tuple[int, int]:
+        """ Retourne la position spawn du joueur """
         for y, _ in enumerate(self.value):
             for x, _ in enumerate(self.value[0]):
                 if self.value[y][x].id == 0:
@@ -86,10 +88,12 @@ class Tilemap:
 
 class Niveau:
     """ """
-    def __init__(self, nom_fichier = None):
+    def __init__(self, nom_fichier: str = None):
         self.tilemap = Tilemap(nom_fichier)
-
-        # TODO: list of all mah opps
+        x, y = self.tilemap.width, self.tilemap.height
+        self.surf = pygame.Surface((x*16, y*16))
+        self.surf.set_colorkey((0,0,0)) # Le noir #000000 devient transparent, attention
+        self.tilemap.afficher(self.surf)
 
     def collision(self, point: Vector) -> bool:
         """ Vérifie s'il y a eu collisions entre un point et le mur """

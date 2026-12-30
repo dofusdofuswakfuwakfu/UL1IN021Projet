@@ -26,13 +26,14 @@ class Jeu:
 
         # Niveau
         self.niv = None
-        self.niv_surface = None
 
         # Joueur
         self.j = Player()
+        self.j_surf = pygame.Surface((self.DISPLAY_W, self.DISPLAY_H)) # Sera modif par le niveau
         self.d = (0, 0)
 
     def afficher(self):
+        """ Débute la boucle du jeu. """
         while self.en_jeu:
             self.framerate.tick(FPS)
             for event in pygame.event.get():
@@ -56,26 +57,53 @@ class Jeu:
             
             self.display.fill('gray')
             self.fenetre.blit(self.display, (0, 0))
-            if self.niv_surface:
-                self.fenetre.blit(self.niv_surface, (0, 0))
+            if self.niv:
                 x, y = self.j.pos.x, self.j.pos.y
-                rect = (x, y, 12, 12)
+                self.camera_niv((x, y))
                 self.j.move(self.d)
                 self.j.update(self.niv)
-                pygame.draw.rect(self.fenetre, (255, 255, 255), rect)
+                self.afficher_joueur()
 
             pygame.display.update()
 
-    def selectionner_niv(self, nom_fichier):
+    def selectionner_niv(self, nom_fichier: str):
+        """ Sélectionne un niveau à partir du nom de son fichier. """
         self.niv = Niveau(nom_fichier)
-        taille_niv = (self.niv.tilemap.width*16, self.niv.tilemap.height*16)
-        self.niv_surface = pygame.Surface((self.DISPLAY_W, self.DISPLAY_H))
-        self.niv_surface.set_colorkey((0,0,0))
-        self.niv.tilemap.afficher(self.niv_surface)
         
+        # Mettre le joueur au spawn
         self.j.pos.x, self.j.pos.y = self.niv.tilemap.spawn
         self.j.pos.x, self.j.pos.y = self.j.pos.x*16, self.j.pos.y*16
 
+        # Modifier la surface du joueur
+        x, y = self.niv.tilemap.width, self.niv.tilemap.height
+        self.j_surf = pygame.Surface((x*16, y*16))
+        self.j_surf.set_colorkey((0,0,0))
+    
+    def camera_niv(self, point: tuple[float, float]):
+        """ Affiche un niveau à partir d'un certain point,
+            ce point étant (presque) le centre de l'image affichée. 
+        """
+        x, _ = point
+        x = x - 7.5*16 # Décalage à choisir 
+        lim_d = max(self.niv.tilemap.width*16 - 16*16, 0)
+
+        # Limite gauche
+        if x <= 0:
+            x = 0
+        # Limite droite
+        elif x > lim_d:
+            x = lim_d
+        
+        self.fenetre.blit(self.niv.surf, (-x, 0))
+        self.fenetre.blit(self.j_surf, (-x, 0))
+    
+    def afficher_joueur(self):
+        """ Affiche le joueur sur sa propre surface. """
+        self.j_surf.fill((0, 0, 0))
+        x, y = self.j.pos.x, self.j.pos.y
+        rect = (x, y, 12, 12)
+        pygame.draw.rect(self.j_surf, (255, 255, 255), rect)
+    
 if __name__ == '__main__':
     jeu = Jeu()
     while jeu.en_cours:
