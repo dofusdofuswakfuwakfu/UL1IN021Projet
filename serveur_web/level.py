@@ -1,32 +1,101 @@
 import sqlite3
+import csv
 from maths import * # does this werk
+from pathlib import Path
+import pygame
 
-class Niveau:
-    """ """
-    def __init__(self, height = 16):
-        self.tilemap = []           # Y-majeur
-        self.width, self.height = 0, height
-        for y in range(height):
-            self.tilemap.append([])
+BASE_DIR    = Path(__file__).resolve().parent
+TAILLE_BLOC = 16
+NB_BLOCS    = 7
 
-        # TODO: list of all mah opps
+class Tile:
 
-    def collision(self, point: Vector) -> bool:
-        """ Vérifie s'il y a eu collisions entre un point et le mur """
-        x, y = int(point.x // 16), int(point.y // 16) # On assume qu'un tile fait 16x16 pixels
-        if y < 0 or y >= self.height:
-            return False # lol nop
-        print(x,y, self.tilemap[15][0])
-        if x < 0 or x >= self.width:
-            return False # lmao
-        return self.tilemap[y][x] != 0 # TODO: we could do one better :(
+    def __init__(self, nb, img = None, collisions = True, obstacle = False):
+        self.id = nb
+        self.img = img
+        self.collisions = collisions
+        self.obstacle = obstacle
+    
+    def afficher(self, pos, surface):
+        """ Affiche le tile sur une surface.
+            Ne fait rien si le bloc est -1, ou si l'image n'est pas fournie.
+        """
+        if self.id == -1 or self.img == None:
+            return
+        x, y = pos
+        surface.blit(self.img, (x*TAILLE_BLOC, y*TAILLE_BLOC))
+
+class Tilemap:
+
+    def __init__(self, nom_fichier = None, height = 16):
+        self.value = []
+        self.height = height
+        self.imgs_blocs = []
+        self.init_imgs_blocs()
+
+        if nom_fichier:
+            self.maj_tilemap(nom_fichier)
+            self.spawn = self.chercher_debut()
+        else:
+            for y in range(height):
+                self.value.append([])
+        self.width = len(self.value[0])
+
+    def maj_tilemap(self, nom_fichier):
+        """ Met à jour la valeur du tilemap à partir du nom
+            d'un fichier. 
+        """
+        # Le tableau d'IDs
+        with open(str(Path(BASE_DIR, f'niveaux/{nom_fichier}.csv'))) as data:
+            data = csv.reader(data, delimiter=',')
+            for row in data:
+                self.value.append(list(row))
+        
+        # Conversion en Tile
+        for y, _ in enumerate(self.value):
+            for x, _ in enumerate(self.value[0]):
+                nb = int(self.value[y][x])
+                self.value[y][x] = Tile(nb, self.imgs_blocs[nb])
+    
+    def init_imgs_blocs(self):
+        """ Charge les images des blocs. """
+        for i in range(NB_BLOCS):
+            path = Path(BASE_DIR, f'static/images/blocs/bloc_{i}.png')
+            self.imgs_blocs.append(pygame.image.load(str(path)))
+    
+    def afficher(self, surface):
+        """ Affiche le niveau sur une surface. """
+        for y, _ in enumerate(self.value):
+            for x, _ in enumerate(self.value[0]):
+                self.value[y][x].afficher((x, y), surface)
     
     def etendre(self, colonnes: int):
         """ Ajoute n colonnes au niveau """
         assert colonnes >= 0
         self.width += colonnes
         for _ in range(colonnes):
-            for y in range(self.height - 3):
-                self.tilemap[y].append(0)
-            for y in range(3):
-                self.tilemap[y + self.height - 3].append(67)
+            for y in range(self.height):
+                self.value[y].append(Tile(-1))
+    
+    def chercher_debut(self) -> Tuple(int, int):
+        """ Retourne la position du début du joueur """
+        for y, _ in enumerate(self.value):
+            for x, _ in enumerate(self.value[0]):
+                if self.value[y][x].id == 0:
+                    return (x, y)
+
+class Niveau:
+    """ """
+    def __init__(self, nom_fichier = None):
+        self.tilemap = Tilemap(nom_fichier)
+
+        # TODO: list of all mah opps
+
+    def collision(self, point: Vector) -> bool:
+        """ Vérifie s'il y a eu collisions entre un point et le mur """
+        x, y = int(point.x // 16), int(point.y // 16) # On assume qu'un tile fait 16x16 pixels
+        if y < 0 or y >= self.tilemap.height:
+            return False # lol nop
+        if x < 0 or x >= self.tilemap.width:
+            return False # lmao
+        return self.tilemap.value[y][x].id != -1 # TODO: we could do one better :(
