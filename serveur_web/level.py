@@ -12,13 +12,13 @@ NB_BLOCS    = 7
 class Tile:
 
     def __init__(self, nb, img = None, proprietes={
-        'collisions': False,
+        'collisions': True,
         'obstacle': False,
         'victoire': False}):
         self.id = nb
         self.img = img
         self.proprietes = proprietes
-    
+
     def afficher(self, pos: tuple[int, int], surface: pygame.Surface):
         """ Affiche le tile sur une surface.
             Ne fait rien si le bloc est -1, ou si l'image n'est pas fournie.
@@ -58,26 +58,33 @@ class Tilemap:
             data = csv.reader(data, delimiter=',')
             for row in data:
                 self.value.append(list(row))
-        
+
         # Conversion en Tile
         for y, _ in enumerate(self.value):
             for x, _ in enumerate(self.value[0]):
                 nb = int(self.value[y][x])
-                self.value[y][x] = Tile(nb, self.imgs_blocs[nb])
-    
+                params = {'collisions': True, 'obstacle': False, 'victoire': False}
+                if nb == 0:
+                    params['collisions'] = False
+                elif nb in [1, 2]:
+                    params['victoire'] = True
+                elif nb in [3, 4, 5]:
+                    params['obstacle'] = True
+                self.value[y][x] = Tile(nb, self.imgs_blocs[nb], params)
+
     def init_imgs_blocs(self):
         """ Charge les images des blocs. """
         for i in range(NB_BLOCS):
             path = Path(BASE_DIR, f'static/images/blocs/bloc_{i}.png')
             self.imgs_blocs.append(pygame.image.load(str(path)))
-    
+
     def afficher(self):
         """ Affiche le tilemap sur sa surface. """
         self.surf.fill((0, 0, 0))
         for y, _ in enumerate(self.value):
             for x, _ in enumerate(self.value[0]):
                 self.value[y][x].afficher((x, y), self.surf)
-    
+
     def etendre(self, colonnes: int):
         """ Ajoute n colonnes au niveau """
         assert colonnes >= 0
@@ -87,7 +94,7 @@ class Tilemap:
                 self.value[y].append(Tile(-1))
         self.surf = pygame.Surface((self.width*16, self.height*16))
         self.afficher()
-    
+
     def chercher_debut(self) -> tuple[int, int]:
         """ Retourne la position spawn du joueur """
         for y, _ in enumerate(self.value):
@@ -109,4 +116,11 @@ class Niveau:
             return False # lol nop
         if x < 0 or x >= self.tilemap.width:
             return False # lmao
-        return self.tilemap.value[y][x].id != -1 # TODO: we could do one better :(
+        tile = self.tilemap.value[y][x]
+        return (tile.id != -1) and (tile.proprietes['collisions'])  # TODO: we could do one better :(
+
+    def obtenir_progression(self) -> float:
+        """ Obtient la progression du joueur,
+            qui se situe entre 0 et 100.
+        """
+        return round(self.j.pos.x / (self.tilemap.width*16) * 100, 1)
