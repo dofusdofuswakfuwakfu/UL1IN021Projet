@@ -16,6 +16,8 @@ class Player:
         self.surf.fill((0, 0, 0))
         self.surf.set_colorkey((0, 0, 0))
 
+        self.width, self.height = (12, 12) # Sa hitbox
+
     def jump(self):
         """ Prépare un saut en changant l'accélération"""
         if self.in_air:
@@ -47,13 +49,13 @@ class Player:
 
         self.afficher()
         return self.pos
-    
+
     def spawn(self, level):
         """ Met le joueur au début du niveau. """
         x, y = level.tilemap.spawn
         self.pos.x, self.pos.y = x*16, y*16
         self.dir = Vector(0, 0)
-    
+
     def initialise_niv(self, level):
         """ Initialise le joueur dans un niveau. """
         self.spawn(level)
@@ -62,9 +64,9 @@ class Player:
     def afficher(self):
         """ Affiche le joueur sur sa surface. """
         self.surf.fill((0, 0, 0))
-        rect = (self.pos.x, self.pos.y, 12, 12) # A modifier par le vrai sprite
+        rect = (self.pos.x, self.pos.y, self.width, self.height) # A modifier par le vrai sprite
         pygame.draw.rect(self.surf, (255, 255, 255), rect)
-    
+
     def maj_taille_surf(self, level):
         """ Mettre à jour la taille de la surface en
             fonction du niveau.
