@@ -1,100 +1,74 @@
-ECRAN = (256, 240)
-FPS = 30
-
 import pygame
 import sys
 from player import Player
+from etats import *
 from serveur_web.level import Niveau
+from pathlib import Path
+
+ECRAN       = (256, 240) # Il s'agit de 16x15 blocs (un bloc fait 16x16)
+FPS         = 30
+BASE_DIR    = Path(__file__).resolve().parent
 
 class Jeu:
 
     def __init__(self):
         pygame.init()
-        self.framerate = pygame.time.Clock()
-        pygame.display.set_caption("Plumber Bros : GOTY Edition")
 
-        # Statuts
-        self.en_cours, self.en_jeu = True, False
-
-        # Fenetre
-        self.DISPLAY_W, self.DISPLAY_H = ECRAN
+        # Fenêtre
+        self.width, self.height = ECRAN
         self.fenetre = pygame.display.set_mode(ECRAN)
-        self.fond = pygame.Surface((self.DISPLAY_W, self.DISPLAY_H))
-        
-        # Police
-        self.police = 'PrStart.ttf'
+        pygame.display.set_caption("Plumber Bros: GOTY")
 
-        # Niveau
-        self.niv = None
+        # Clock
+        self.framerate = pygame.time.Clock()
 
-        # Déplacement
-        self.d = (0, 0)
+        # Statut
+        self.en_cours = True
 
-    def afficher(self):
-        """ Débute la boucle du jeu. """
-        while self.en_jeu:
-            self.framerate.tick(FPS)
-            self.actions()
-            self.afficher_fond()
+        # Niveaux (On part du principe qu'il y en a)
+        nivs_dir = Path(BASE_DIR, "serveur_web/niveaux")
+        self.noms_nivs = []
+        for niv in nivs_dir.iterdir():
+            self.noms_nivs.append(niv.name[:-4]) # Supprimer le format
 
-            if self.niv:
-                self.camera_niv((self.niv.j.pos.x, self.niv.j.pos.y))
-                self.niv.j.move(self.d)
-                self.niv.j.update(self.niv)
+        # Police (On part du principe qu'il y en a, également)
+        police_chemin = Path(BASE_DIR, "serveur_web/polices/PrStart.ttf")
+        self.police = pygame.font.Font(str(police_chemin), 8)
 
-            pygame.display.update()
+        # Etat initial
+        self.etat = EtatMenu(self)
 
-    def selectionner_niv(self, nom_fichier: str):
-        """ Sélectionne un niveau à partir du nom de son fichier. """
-        self.niv = Niveau(nom_fichier)
-    
-    def camera_niv(self, point: tuple[float, float]):
-        """ Affiche un niveau à partir d'un certain point,
-            ce point étant (presque) le centre de l'image affichée. 
-        """
-        x, _ = point
-        x = x - 7.5*16 # Décalage à choisir 
-        lim_d = max(self.niv.tilemap.width*16 - 16*16, 0)
+    def changer_etat(self, nouv_etat):
+        """ Change l'état du jeu. """
+        self.etat = nouv_etat # Peut-être une pile pour l'historique
 
-        # Limite gauche
-        if x <= 0:
-            x = 0
-        # Limite droite
-        elif x > lim_d:
-            x = lim_d
-        
-        self.fenetre.blit(self.niv.tilemap.surf, (-x, 0))
-        self.fenetre.blit(self.niv.j.surf, (-x, 0))
-    
-    def actions(self):
-        """ Prend en compte les inputs de l'utilisateur. """
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                self.en_cours, self.en_jeu = False, False
-                sys.exit()
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_t:
-                    self.selectionner_niv('tutoriel')
-                elif event.key == pygame.K_SPACE:
-                    self.niv.j.jump()
-                elif event.key == pygame.K_RIGHT:
-                    self.d = (+80, 0)
-                elif event.key == pygame.K_LEFT:
-                    self.d = (-80, 0)
-            elif event.type == pygame.KEYUP:
-                if event.key == pygame.K_RIGHT:
-                    self.d = (0, 0)
-                elif event.key == pygame.K_LEFT:
-                    self.d = (0, 0)
-    
-    def afficher_fond(self):
-        """ Affiche le fond du jeu. """
-        self.fond.fill('gray')
-        self.fenetre.blit(self.fond, (0, 0))
+    def affiche_txt_centre(self, message: str, y: float):
+        """ Affiche un texte au centre, à partir du message et du y donnés. """
+        # TODO: Méthode pour afficher un texte non centré, pour score etc
+        txt_aff = self.police.render(message, True, "white")
+        rect = txt_aff.get_rect(center=(self.width // 2, y))
+        self.fenetre.blit(txt_aff, rect)
 
-    
-if __name__ == '__main__':
+    def executer(self):
+        """ Lance la boucle du jeu. """
+        while self.en_cours:
+            dt = self.framerate.tick(FPS) / 1000 # conversion pour Player()
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.en_cours = False
+                    sys.exit()
+                else:
+                    self.etat.gerer_event(event)
+
+            self.etat.update(dt)
+            self.fenetre.fill((25, 25, 25))
+            self.etat.afficher(self.fenetre)
+            pygame.display.flip()
+
+        pygame.quit()
+
+
+if __name__ == "__main__":
     jeu = Jeu()
-    while jeu.en_cours:
-        jeu.en_jeu = True
-        jeu.afficher()
+    jeu.executer()
