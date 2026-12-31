@@ -1,15 +1,20 @@
 from maths import *
+import pygame
 
 # Paramètres de la gravité / saut (à trouver)
 FORCE_GRAVITY           = +560.5
-FORCE_JUMP              = -200.0
-TERMINAL_VELOCITY       = 100
+FORCE_JUMP              = -250.0
+TERMINAL_VELOCITY       = 200
 class Player:
     def __init__(self):
         self.pos = Vector(0, 0)
         self.dir = Vector(0, 0)
         self.acc = Vector(0, FORCE_GRAVITY)
         self.in_air = False
+
+        self.surf = pygame.Surface((0, 0))
+        self.surf.fill((0, 0, 0))
+        self.surf.set_colorkey((0, 0, 0))
 
     def jump(self):
         """ Prépare un saut en changant l'accélération"""
@@ -39,4 +44,34 @@ class Player:
         self.pos.x = npos.x
         if not level.collision(npos):
             self.pos = npos
+
+        self.afficher()
         return self.pos
+    
+    def spawn(self, level):
+        """ Met le joueur au début du niveau. """
+        x, y = level.tilemap.spawn
+        self.pos.x, self.pos.y = x*16, y*16
+        self.dir = Vector(0, 0)
+    
+    def initialise_niv(self, level):
+        """ Initialise le joueur dans un niveau. """
+        self.spawn(level)
+        self.maj_taille_surf(level)
+
+    def afficher(self):
+        """ Affiche le joueur sur sa surface. """
+        self.surf.fill((0, 0, 0))
+        rect = (self.pos.x, self.pos.y, 12, 12) # A modifier par le vrai sprite
+        pygame.draw.rect(self.surf, (255, 255, 255), rect)
+    
+    def maj_taille_surf(self, level):
+        """ Mettre à jour la taille de la surface en
+            fonction du niveau.
+        """
+        width, height = level.tilemap.width, level.tilemap.height
+        width, height = width*16, height*16
+        self.surf = pygame.Surface((width, height))
+        self.surf.fill((0, 0, 0))
+        self.surf.set_colorkey((0, 0, 0))
+        self.afficher()

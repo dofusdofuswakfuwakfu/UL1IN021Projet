@@ -19,7 +19,7 @@ class Jeu:
         # Fenetre
         self.DISPLAY_W, self.DISPLAY_H = ECRAN
         self.fenetre = pygame.display.set_mode(ECRAN)
-        self.display = pygame.Surface((self.DISPLAY_W, self.DISPLAY_H))
+        self.fond = pygame.Surface((self.DISPLAY_W, self.DISPLAY_H))
         
         # Police
         self.police = 'PrStart.ttf'
@@ -27,57 +27,26 @@ class Jeu:
         # Niveau
         self.niv = None
 
-        # Joueur
-        self.j = Player()
-        self.j_surf = pygame.Surface((self.DISPLAY_W, self.DISPLAY_H)) # Sera modif par le niveau
+        # Déplacement
         self.d = (0, 0)
 
     def afficher(self):
         """ Débute la boucle du jeu. """
         while self.en_jeu:
             self.framerate.tick(FPS)
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    self.en_cours, self.en_jeu = False, False
-                    sys.exit()
-                elif event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_t:
-                        self.selectionner_niv('tutoriel')
-                    elif event.key == pygame.K_SPACE:
-                        self.j.jump()
-                    elif event.key == pygame.K_RIGHT:
-                        self.d = (+80, 0)
-                    elif event.key == pygame.K_LEFT:
-                        self.d = (-80, 0)
-                elif event.type == pygame.KEYUP:
-                    if event.key == pygame.K_RIGHT:
-                        self.d = (0, 0)
-                    elif event.key == pygame.K_LEFT:
-                        self.d = (0, 0)
-            
-            self.display.fill('gray')
-            self.fenetre.blit(self.display, (0, 0))
+            self.actions()
+            self.afficher_fond()
+
             if self.niv:
-                x, y = self.j.pos.x, self.j.pos.y
-                self.camera_niv((x, y))
-                self.j.move(self.d)
-                self.j.update(self.niv)
-                self.afficher_joueur()
+                self.camera_niv((self.niv.j.pos.x, self.niv.j.pos.y))
+                self.niv.j.move(self.d)
+                self.niv.j.update(self.niv)
 
             pygame.display.update()
 
     def selectionner_niv(self, nom_fichier: str):
         """ Sélectionne un niveau à partir du nom de son fichier. """
         self.niv = Niveau(nom_fichier)
-        
-        # Mettre le joueur au spawn
-        self.j.pos.x, self.j.pos.y = self.niv.tilemap.spawn
-        self.j.pos.x, self.j.pos.y = self.j.pos.x*16, self.j.pos.y*16
-
-        # Modifier la surface du joueur
-        x, y = self.niv.tilemap.width, self.niv.tilemap.height
-        self.j_surf = pygame.Surface((x*16, y*16))
-        self.j_surf.set_colorkey((0,0,0))
     
     def camera_niv(self, point: tuple[float, float]):
         """ Affiche un niveau à partir d'un certain point,
@@ -94,15 +63,35 @@ class Jeu:
         elif x > lim_d:
             x = lim_d
         
-        self.fenetre.blit(self.niv.surf, (-x, 0))
-        self.fenetre.blit(self.j_surf, (-x, 0))
+        self.fenetre.blit(self.niv.tilemap.surf, (-x, 0))
+        self.fenetre.blit(self.niv.j.surf, (-x, 0))
     
-    def afficher_joueur(self):
-        """ Affiche le joueur sur sa propre surface. """
-        self.j_surf.fill((0, 0, 0))
-        x, y = self.j.pos.x, self.j.pos.y
-        rect = (x, y, 12, 12)
-        pygame.draw.rect(self.j_surf, (255, 255, 255), rect)
+    def actions(self):
+        """ Prend en compte les inputs de l'utilisateur. """
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                self.en_cours, self.en_jeu = False, False
+                sys.exit()
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_t:
+                    self.selectionner_niv('tutoriel')
+                elif event.key == pygame.K_SPACE:
+                    self.niv.j.jump()
+                elif event.key == pygame.K_RIGHT:
+                    self.d = (+80, 0)
+                elif event.key == pygame.K_LEFT:
+                    self.d = (-80, 0)
+            elif event.type == pygame.KEYUP:
+                if event.key == pygame.K_RIGHT:
+                    self.d = (0, 0)
+                elif event.key == pygame.K_LEFT:
+                    self.d = (0, 0)
+    
+    def afficher_fond(self):
+        """ Affiche le fond du jeu. """
+        self.fond.fill('gray')
+        self.fenetre.blit(self.fond, (0, 0))
+
     
 if __name__ == '__main__':
     jeu = Jeu()

@@ -2,6 +2,7 @@ import sqlite3
 import csv
 from maths import * # does this werk
 from pathlib import Path
+from player import *
 import pygame
 
 BASE_DIR    = Path(__file__).resolve().parent
@@ -43,6 +44,11 @@ class Tilemap:
                 self.value.append([])
         self.width = len(self.value[0])
 
+        self.surf = pygame.Surface((self.width*16, self.height*16))
+        self.surf.fill((0, 0, 0))
+        self.surf.set_colorkey((0, 0, 0))
+        self.afficher()
+
     def maj_tilemap(self, nom_fichier: str):
         """ Met à jour la valeur du tilemap à partir du nom
             d'un fichier. 
@@ -65,11 +71,12 @@ class Tilemap:
             path = Path(BASE_DIR, f'static/images/blocs/bloc_{i}.png')
             self.imgs_blocs.append(pygame.image.load(str(path)))
     
-    def afficher(self, surface: pygame.Surface):
-        """ Affiche le niveau sur une surface. """
+    def afficher(self):
+        """ Affiche le tilemap sur sa surface. """
+        self.surf.fill((0, 0, 0))
         for y, _ in enumerate(self.value):
             for x, _ in enumerate(self.value[0]):
-                self.value[y][x].afficher((x, y), surface)
+                self.value[y][x].afficher((x, y), self.surf)
     
     def etendre(self, colonnes: int):
         """ Ajoute n colonnes au niveau """
@@ -78,6 +85,8 @@ class Tilemap:
         for _ in range(colonnes):
             for y in range(self.height):
                 self.value[y].append(Tile(-1))
+        self.surf = pygame.Surface((self.width*16, self.height*16))
+        self.afficher()
     
     def chercher_debut(self) -> tuple[int, int]:
         """ Retourne la position spawn du joueur """
@@ -90,10 +99,8 @@ class Niveau:
     """ """
     def __init__(self, nom_fichier: str = None):
         self.tilemap = Tilemap(nom_fichier)
-        x, y = self.tilemap.width, self.tilemap.height
-        self.surf = pygame.Surface((x*16, y*16))
-        self.surf.set_colorkey((0,0,0)) # Le noir #000000 devient transparent, attention
-        self.tilemap.afficher(self.surf)
+        self.j = Player()
+        self.j.initialise_niv(self)
 
     def collision(self, point: Vector) -> bool:
         """ Vérifie s'il y a eu collisions entre un point et le mur """
