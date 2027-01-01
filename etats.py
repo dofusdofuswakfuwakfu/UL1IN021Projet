@@ -2,6 +2,7 @@ import pygame
 from player import Player
 from serveur_web.level import Niveau
 from pathlib import Path
+from interface import BtnGUI
 
 class Etat:
 
@@ -22,18 +23,45 @@ class Etat:
 
 class EtatMenu(Etat):
 
+    def __init__(self, jeu):
+        self.jeu = jeu
+
+        self.boutons = [
+            BtnGUI("JOUER", jeu.police),
+            BtnGUI("PLEIN ECRAN", jeu.police),
+            BtnGUI("QUITTER", jeu.police)
+        ]
+        self.nb_btn = len(self.boutons)
+
+        self.indice_btn = 0
+        self.boutons[self.indice_btn].activer()
+
     def gerer_event(self, event):
         """ Prend en compte les inputs de l'utilisateur. """
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
-                self.jeu.changer_etat(EtatSelecteurNiv(self.jeu))
-            elif event.key == pygame.K_ESCAPE:
-                self.jeu.en_cours = False
+                if self.indice_btn == 0: # Commencer
+                    self.jeu.changer_etat(EtatSelecteurNiv(self.jeu))
+                elif self.indice_btn == 1: # Fullscreen
+                    self.jeu.basculer_plein_ecran()
+                elif self.indice_btn == 2: # Sortir
+                    self.jeu.en_cours = False
+
+            elif event.key == pygame.K_DOWN:
+                self.boutons[self.indice_btn].desactiver()
+                self.indice_btn = (self.indice_btn + 1) % self.nb_btn
+                self.boutons[self.indice_btn].activer()
+
+            elif event.key == pygame.K_UP:
+                self.boutons[self.indice_btn].desactiver()
+                self.indice_btn = (self.indice_btn - 1) % self.nb_btn
+                self.boutons[self.indice_btn].activer()
 
     def afficher(self, fenetre):
         """ Affiche le menu sur une fenêtre donnée. """
         self.jeu.affiche_txt_centre("PLUMBER BROS", 65)
-        self.jeu.affiche_txt_centre("> APPUYEZ SUR LE BOUTON <", 125)
+        for i, bouton in enumerate(self.boutons):
+            bouton.afficher(fenetre, (128, 110 + i * 35))
 
 class EtatSelecteurNiv(Etat):
 
@@ -42,35 +70,61 @@ class EtatSelecteurNiv(Etat):
         self.nivs = jeu.noms_nivs
         self.indice = 0
 
+        self.boutons = [
+            BtnGUI("COMMENCER", jeu.police),
+            BtnGUI("MENU", jeu.police)
+        ]
+        self.nb_btn = len(self.boutons)
+
+        self.indice_btn = 0
+        self.boutons[self.indice_btn].activer()
+
     def gerer_event(self, event):
         """ Prend en compte les inputs de l'utilisateur. """
         if event.type != pygame.KEYDOWN:
             return
 
         nb_nivs = len(self.nivs)
-        if event.key == pygame.K_ESCAPE:
-            self.jeu.changer_etat(EtatMenu(self.jeu))
-        elif event.key == pygame.K_LEFT and self.nivs:
-            self.indice = (self.indice - 1) % nb_nivs
-        elif event.key == pygame.K_RIGHT and self.nivs:
-            self.indice = (self.indice + 1) % nb_nivs
-        elif event.key == pygame.K_SPACE and self.nivs:
-            self.jeu.changer_etat(EtatJeu(self.jeu, self.nivs[self.indice]))
+
+        if self.indice_btn == 0: # Selecteur
+            if event.key == pygame.K_SPACE:
+                self.jeu.changer_etat(EtatJeu(self.jeu, self.nivs[self.indice]))
+            if nb_nivs > 0:
+                if event.key == pygame.K_LEFT:
+                    self.indice = (self.indice - 1) % nb_nivs
+                elif event.key == pygame.K_RIGHT:
+                    self.indice = (self.indice + 1) % nb_nivs
+        elif self.indice_btn == 1: # Revenir au menu
+            if event.key == pygame.K_SPACE:
+                self.jeu.changer_etat(EtatMenu(self.jeu))
+
+        if event.key == pygame.K_DOWN:
+            self.boutons[self.indice_btn].desactiver()
+            self.indice_btn = (self.indice_btn + 1) % self.nb_btn
+            self.boutons[self.indice_btn].activer()
+
+        if event.key == pygame.K_UP:
+            self.boutons[self.indice_btn].desactiver()
+            self.indice_btn = (self.indice_btn - 1) % self.nb_btn
+            self.boutons[self.indice_btn].activer()
 
     def afficher(self, fenetre):
         """ Affiche le sélecteur de niveaux sur une fenêtre donnée. """
         self.jeu.affiche_txt_centre("SELECTIONNER VOTRE NIVEAU", 50)
-        self.jeu.affiche_txt_centre("AVEC LE JOYSTICK", 75)
 
         if self.nivs:
-            self.jeu.affiche_txt_centre("<", 120)
-            self.jeu.affiche_txt_centre(self.nivs[self.indice], 135)
-            self.jeu.affiche_txt_centre(">", 150)
-            self.jeu.affiche_txt_centre("BOUTON -> COMMENCER", 180)
+            self.jeu.affiche_txt_centre("<", 75)
+            self.jeu.affiche_txt_centre(
+                self.nivs[self.indice],
+                90,
+                True if (self.indice_btn == 0) else False
+            )
+            self.jeu.affiche_txt_centre(">", 105)
+            self.boutons[0].afficher(fenetre, (128, 130)) # Commencer
         else:
-            self.jeu.affiche_txt_centre("AUCUN NIVEAU TROUVÉ", 135)
+            self.jeu.affiche_txt_centre("AUCUN NIVEAU TROUVÉ", 90)
 
-        self.jeu.affiche_txt_centre("echap pour retourner (temp)", 200)
+        self.boutons[1].afficher(fenetre, (128, 150)) # Revenir
 
 class EtatJeu(Etat):
 
@@ -91,8 +145,6 @@ class EtatJeu(Etat):
                 self.ori = -1
             elif event.key == pygame.K_SPACE:
                 self.niv.j.jump()
-            elif event.key == pygame.K_ESCAPE:
-                self.jeu.changer_etat(EtatMenu(self.jeu))
 
             elif event.key == pygame.K_p:
                 print(self.niv.obtenir_progression())
@@ -154,8 +206,10 @@ class EtatJeu(Etat):
                 if y < 0 or y >= tilemap.height:
                     continue
                 tile = tilemap.value[y][x]
+
                 if tile.proprietes['obstacle']:
                     self.jeu.changer_etat(EtatDefaite(self.jeu, self.nom_niv))
+                    # TODO: BUZZER BEEEEEEEEEEP
                     return
 
     def verif_victoire(self):
@@ -181,6 +235,7 @@ class EtatJeu(Etat):
 
                 if tile.proprietes['victoire']:
                     self.jeu.changer_etat(EtatVictoire(self.jeu))
+                    # TODO: Peut-être un BEEP ici, d'un autre ton
                     return
 
 class EtatDefaite(Etat):
@@ -189,19 +244,39 @@ class EtatDefaite(Etat):
         self.jeu = jeu
         self.nom_niv = nom_niv
 
+        self.boutons = [
+            BtnGUI("RECOMMENCER", jeu.police),
+            BtnGUI("REVENIR AUX NIVEAUX", jeu.police)
+        ]
+        self.nb_btn = len(self.boutons)
+
+        self.indice_btn = 0
+        self.boutons[self.indice_btn].activer()
+
     def gerer_event(self, event):
         """ Vérifie les inputs de l'utilisateur. """
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
-                self.jeu.changer_etat(EtatJeu(self.jeu, self.nom_niv))
-            elif event.key == pygame.K_ESCAPE:
-                self.jeu.changer_etat(EtatMenu(self.jeu))
+                if self.indice_btn == 0: # Recommencer
+                    self.jeu.changer_etat(EtatJeu(self.jeu, self.nom_niv))
+                elif self.indice_btn == 1: # Revenir au sélecteur de niveaux
+                    self.jeu.changer_etat(EtatSelecteurNiv(self.jeu))
+
+            elif event.key == pygame.K_DOWN:
+                self.boutons[self.indice_btn].desactiver()
+                self.indice_btn = (self.indice_btn + 1) % self.nb_btn
+                self.boutons[self.indice_btn].activer()
+
+            elif event.key == pygame.K_UP:
+                self.boutons[self.indice_btn].desactiver()
+                self.indice_btn = (self.indice_btn - 1) % self.nb_btn
+                self.boutons[self.indice_btn].activer()
 
     def afficher(self, fenetre):
         """ Affiche la défaite sur une fenêtre donnée. """
-        self.jeu.affiche_txt_centre("DEFAITE", 50)
-        self.jeu.affiche_txt_centre("BOUTON : REESSAYER", 80)
-        self.jeu.affiche_txt_centre("echap pour aller au menu (temp)", 110)
+        self.jeu.affiche_txt_centre("DEFAITE :(", 50)
+        for i, bouton in enumerate(self.boutons):
+            bouton.afficher(fenetre, (128, 85 + i*35))
 
 class EtatVictoire(Etat):
 
@@ -212,9 +287,9 @@ class EtatVictoire(Etat):
         """ Vérifie les inputs de l'utilisateur. """
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
-                self.jeu.changer_etat(EtatMenu(self.jeu))
+                self.jeu.changer_etat(EtatSelecteurNiv(self.jeu))
 
     def afficher(self, fenetre):
         """ Affiche la victoire sur une fenêtre donnée. """
         self.jeu.affiche_txt_centre("VICTOIRE!", 50)
-        self.jeu.affiche_txt_centre("BOUTON : Retourner au menu", 95)
+        self.jeu.affiche_txt_centre("RETOURNER AU MENU", 95, True)

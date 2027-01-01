@@ -44,10 +44,10 @@ class Jeu:
         """ Change l'état du jeu. """
         self.etat = nouv_etat # Peut-être une pile pour l'historique
 
-    def affiche_txt_centre(self, message: str, y: float):
+    def affiche_txt_centre(self, message: str, y: float, surligne = False):
         """ Affiche un texte au centre, à partir du message et du y donnés. """
         # TODO: Méthode pour afficher un texte non centré, pour score etc
-        txt_aff = self.police.render(message, True, "white")
+        txt_aff = self.police.render(message, True, "yellow" if surligne else "white")
         rect = txt_aff.get_rect(center=(self.width // 2, y))
         self.ecran.blit(txt_aff, rect)
 
@@ -61,9 +61,6 @@ class Jeu:
                     self.en_cours = False
                     sys.exit()
                 else:
-                    if event.type == pygame.KEYDOWN:
-                        if event.key == pygame.K_F11: # XXX: À mettre dans le menu + tard
-                            self.basculer_plein_ecran()
                     self.etat.gerer_event(event)
 
             self.etat.update(dt)
