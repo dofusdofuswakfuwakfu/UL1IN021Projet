@@ -1,0 +1,7 @@
+argon2-cffi==25.1.0
+fastapi==0.165.0
+numpy==2.5.5
+pygame-ce==2.5.9
+Seeed-grove.py==0.7
+smbus==1.1.post2
+uvicorn==0.55.0
