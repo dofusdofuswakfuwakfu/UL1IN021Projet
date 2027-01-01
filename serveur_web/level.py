@@ -138,3 +138,98 @@ class Niveau:
             qui se situe entre 0 et 100.
         """
         return round(self.j.pos.x / (self.tilemap.width*16) * 100, 1)
+
+class NiveauBD:
+# J'aurais pu faire une classe base de données et puis en hériter
+# Mais pour seulement deux tables je pense qu'il n'y en a pas besoin
+
+    def __init__(self, database) -> None:
+        self.con = sqlite3.connect(Path(BASE_DIR, database))
+        self.cur = self.con.cursor()
+
+        self.cur.execute("""CREATE TABLE IF NOT EXISTS Niveaux(
+            niv_id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            niv_nom         VARCHAR(20) UNIQUE,
+            niv_createur    VARCHAR(20),
+            FOREIGN KEY     (niv_createur) REFERENCES Compte(cpt_pseudo)
+        );""")
+        self.POINTS_CREATION = 50 # À définir
+        self.initialiser()
+
+        self.con.execute("PRAGMA foreign_keys = ON")
+
+    def __str__(self) -> list:
+        """ Affiche l'ensemble des niveaux crées sur le site. """
+        res = self.cur.execute("SELECT * FROM Niveaux")
+        return str(res.fetchall())
+
+    def creer(self, nom: str, createur: str) -> bool:
+        """ Crée un niveau et donne des points à son créateur.
+            Retourne False si le créateur n'existe pas ou si
+            le nom du niveau est déjà utilisé.
+        """
+        createur = createur.lower().strip()
+
+        # Existence du créateur
+        res = self.cur.execute("""SELECT * FROM Compte
+                                WHERE cpt_pseudo = :pseudo
+                                """, {'pseudo': createur})
+        if res.fetchall() == []:
+            return False
+
+        # Unicité du nom
+        res = self.cur.execute("""SELECT * FROM Niveaux 
+                                WHERE niv_nom = :nom 
+                                """, {'nom': nom})
+        if res.fetchone() != None:
+            return False
+
+        try:
+            # Création du niveau
+            self.cur.execute("""
+                INSERT INTO Niveaux (niv_nom, niv_createur)
+                VALUES (:nom, :createur)
+            """, {
+                'nom': nom,
+                'createur': createur
+            })
+
+            # Attribution des points
+            self.cur.execute("""
+                UPDATE Compte
+                SET cpt_score_c = cpt_score_c + :points
+                WHERE cpt_pseudo = :pseudo
+            """, {
+                'points': self.POINTS_CREATION,
+                'pseudo': createur
+            })
+
+            self.con.commit()
+            return True
+
+        except:
+            self.con.rollback()
+            return False
+
+    # XXX: Supprimer un niveau ne retire pas les points
+    def supprimer(self, nom: str) -> None:
+        """ Supprime un niveau depuis son nom. """
+        params = {'nom' : nom}
+        res = self.cur.execute("DELETE FROM Niveaux WHERE niv_nom = :nom", params)
+        self.con.commit()
+
+    def initialiser(self) -> None:
+        """ Initialise les niveaux de base. """
+        for i in range(1, 4):
+            nom = f'niveau_{i}'
+            self.cur.execute("""INSERT OR IGNORE INTO Niveaux (niv_nom, niv_createur) 
+                            VALUES (:nom, 'inconnu')
+                            """, {'nom': nom})
+        self.con.commit()
+
+    def lister(self) -> list:
+        """ Retourne tous les niveaux et leurs créateurs. """
+        res = self.cur.execute("""SELECT niv_nom, niv_createur 
+                                FROM Niveaux 
+                                ORDER BY niv_id""")
+        return res

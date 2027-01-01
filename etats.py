@@ -119,8 +119,14 @@ class EtatSelecteurNiv(Etat):
                 90,
                 True if (self.indice_btn == 0) else False
             )
-            self.jeu.affiche_txt_centre(">", 105)
-            self.boutons[0].afficher(fenetre, (128, 130)) # Commencer
+            createur = self.jeu.createurs_nivs[self.nivs[self.indice]]
+            self.jeu.affiche_txt_centre(
+                f"PAR {createur.upper()}",
+                105,
+                True if (self.indice_btn == 0) else False
+            )
+            self.jeu.affiche_txt_centre(">", 120)
+            self.boutons[0].afficher(fenetre, (128, 135)) # Commencer
         else:
             self.jeu.affiche_txt_centre("AUCUN NIVEAU TROUVÉ", 90)
 

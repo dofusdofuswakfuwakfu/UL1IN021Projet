@@ -2,7 +2,8 @@ import pygame
 import sys
 from player import Player
 from etats import *
-from serveur_web.level import Niveau
+from serveur_web.comptes import Comptes
+from serveur_web.level import Niveau, NiveauBD
 from pathlib import Path
 
 ECRAN       = (256, 240) # Il s'agit de 16x15 blocs (un bloc fait 16x16)
@@ -28,10 +29,7 @@ class Jeu:
         self.plein_ecran = False
 
         # Niveaux (On part du principe qu'il y en a)
-        nivs_dir = Path(BASE_DIR, "serveur_web/niveaux")
-        self.noms_nivs = []
-        for niv in nivs_dir.iterdir():
-            self.noms_nivs.append(niv.name[:-4]) # Supprimer le format
+        self.init_nivs()
 
         # Police (On part du principe qu'il y en a, également)
         police_chemin = Path(BASE_DIR, "serveur_web/polices/PrStart.ttf")
@@ -96,6 +94,23 @@ class Jeu:
         self.fenetre.fill((0, 0, 0))
         self.fenetre.blit(image, (x, y))
 
+    def init_nivs(self):
+        """ Initialise les niveaux. """
+        cpt = Comptes('comptes.db')
+        niv = NiveauBD('comptes.db')
+        niv.initialiser()
+
+        donnees = niv.lister()
+
+        self.noms_nivs = []
+        self.createurs_nivs = {}
+
+        for nom, createur in donnees:
+            chemin = Path(BASE_DIR, "serveur_web/niveaux", f"{nom}.csv")
+
+            if chemin.exists():
+                self.noms_nivs.append(nom)
+                self.createurs_nivs[nom] = createur
 
 if __name__ == "__main__":
     jeu = Jeu()

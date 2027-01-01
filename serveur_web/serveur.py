@@ -4,13 +4,15 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
-from comptes import Comptes
+from serveur_web.comptes import Comptes
+from serveur_web.level import NiveauBD
 
 BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI()
 templates = Jinja2Templates(directory=Path(BASE_DIR, 'templates'))
 cpt = Comptes('comptes.db')
+niv = NiveauBD('comptes.db')
 
 app.mount('/static', StaticFiles(directory=Path(BASE_DIR, 'static')), name='static')
 
@@ -47,12 +49,3 @@ async def page_bienvenue( request:Request,
 
     # TODO: remplacer ça avec un beau message d'erreur
     return templates.TemplateResponse(request=request, name='bienvenue.html', context={'pseudo': pseudo})
-
-if __name__ == '__main__':
-    uvicorn.run(
-        'serveur:app',
-        host="127.0.0.1",
-        port=8000,
-        reload=True,
-        reload_includes=['*.html', '*.css', '*.js']
-    )
