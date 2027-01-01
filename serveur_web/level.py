@@ -64,9 +64,9 @@ class Tilemap:
             for x, _ in enumerate(self.value[0]):
                 nb = int(self.value[y][x])
                 params = {'collisions': True, 'obstacle': False, 'victoire': False}
-                if nb == 0:
+                if nb in [i for i in range(6)]:
                     params['collisions'] = False
-                elif nb in [1, 2]:
+                if nb in [1, 2]:
                     params['victoire'] = True
                 elif nb in [3, 4, 5]:
                     params['obstacle'] = True
@@ -109,15 +109,29 @@ class Niveau:
         self.j = Player()
         self.j.initialise_niv(self)
 
-    def collision(self, point: Vector) -> bool:
-        """ Vérifie s'il y a eu collisions entre un point et le mur """
-        x, y = int(point.x // 16), int(point.y // 16) # On assume qu'un tile fait 16x16 pixels
-        if y < 0 or y >= self.tilemap.height:
-            return False # lol nop
-        if x < 0 or x >= self.tilemap.width:
-            return False # lmao
-        tile = self.tilemap.value[y][x]
-        return (tile.id != -1) and (tile.proprietes['collisions'])  # TODO: we could do one better :(
+    def collision(self, x, y, width, height) -> bool:
+        """ Vérifie collisions entre un point
+            et les blocs autour de lui.
+        """
+
+        gauche = int(x // 16)
+        droite = int((x + width - 0.001) // 16)
+        haut = int(y // 16)
+        bas = int((y + height - 0.001) // 16)
+
+        for y in range(haut, bas + 1):
+            for x in range(gauche, droite + 1):
+                if x < 0 or x >= self.tilemap.width:
+                    continue
+                if y < 0 or y >= self.tilemap.height:
+                    continue
+
+                tile = self.tilemap.value[y][x]
+
+                if tile.id != -1 and tile.proprietes['collisions']:
+                    return True
+
+        return False
 
     def obtenir_progression(self) -> float:
         """ Obtient la progression du joueur,

@@ -23,7 +23,6 @@ class Player:
         if self.in_air:
             return
         self.dir.y = FORCE_JUMP
-        self.pos += self.dir * (1/60)
         self.in_air = True
 
     def move(self, joystick: tuple[float,float]):
@@ -36,16 +35,35 @@ class Player:
         self.dir = Vector(0, 0)
 
     def update(self, level, dt = 1 / 30):
-        """ Calcule la position du joueur après {dt} secondes """
-        self.dir += self.acc * dt
+        """ Calcule la position du joueur après dt secondes,
+            en prenant en compte les collisions.
+        """
+        self.dir.y += FORCE_GRAVITY * dt
         if self.dir.y > TERMINAL_VELOCITY:
             self.dir.y = TERMINAL_VELOCITY
-            self.in_air = False # TODO: collisions quand on aura un niveau
 
-        npos = self.pos + self.dir * dt
-        self.pos.x = npos.x
-        if not level.collision(npos):
-            self.pos = npos
+        self.pos.x += self.dir.x * dt
+        if level.collision(self.pos.x, self.pos.y, self.width, self.height):
+            if self.dir.x > 0:
+                x = int((self.pos.x + self.width - 0.001) // 16)
+                self.pos.x = x * 16 - self.width
+            elif self.dir.x < 0:
+                x = int(self.pos.x // 16)
+                self.pos.x = (x + 1) * 16
+            self.dir.x = 0
+
+        self.pos.y += self.dir.y * dt
+        if level.collision(self.pos.x, self.pos.y, self.width, self.height):
+            if self.dir.y > 0:
+                y = int((self.pos.y + self.height - 0.001) // 16)
+                self.pos.y = y * 16 - self.height
+                self.in_air = False
+            elif self.dir.y < 0:
+                y = int(self.pos.y // 16)
+                self.pos.y = (y + 1) * 16
+            self.dir.y = 0
+        else:
+            self.in_air = True
 
         self.afficher()
         return self.pos
@@ -55,6 +73,7 @@ class Player:
         x, y = level.tilemap.spawn
         self.pos.x, self.pos.y = x*16, y*16
         self.dir = Vector(0, 0)
+        self.in_air = False
 
     def initialise_niv(self, level):
         """ Initialise le joueur dans un niveau. """

@@ -135,28 +135,53 @@ class EtatJeu(Etat):
         fenetre.blit(self.niv.j.surf, (-int(x), 0))
 
     def verif_defaite(self):
-        """ Vérifier la défaite du joueur.
-            Pourra être amélioré après fix collisions.
+        """ Vérifier la défaite du joueur,
+            selon la même logique que défaite.
         """
-        x = int((self.niv.j.pos.x + self.niv.j.width) // 16)
-        y = int((self.niv.j.pos.y + self.niv.j.height) // 16)
+        j = self.niv.j
         tilemap = self.niv.tilemap
-        if 0 <= y < tilemap.height and 0 <= x < tilemap.width:
-            tile = tilemap.value[y][x]
-            if ("obstacle" in tile.proprietes) and tile.proprietes["obstacle"]:
-                self.jeu.changer_etat(EtatDefaite(self.jeu, self.nom_niv))
+
+        # Même logique que Niveau().collision()
+        gauche = int(j.pos.x // 16)
+        droite = int((j.pos.x + j.width - 0.001) // 16)
+        haut = int(j.pos.y // 16)
+        bas = int((j.pos.y + j.height - 0.001) // 16)
+
+        for y in range(haut, bas + 1):
+            for x in range(gauche, droite + 1):
+                if x < 0 or x >= tilemap.width:
+                    continue
+                if y < 0 or y >= tilemap.height:
+                    continue
+                tile = tilemap.value[y][x]
+                if tile.proprietes['obstacle']:
+                    self.jeu.changer_etat(EtatDefaite(self.jeu, self.nom_niv))
+                    return
 
     def verif_victoire(self):
-        """ Vérifier la victoire du joueur.
-            Pourra être amélioré après fix collisions.
+        """ Vérifier la victoire du joueur,
+            selon la même logique que défaite.
         """
-        x = int((self.niv.j.pos.x + self.niv.j.width) // 16)
-        y = int((self.niv.j.pos.y + self.niv.j.height) // 16)
+        j = self.niv.j
         tilemap = self.niv.tilemap
-        if 0 <= y < tilemap.height and 0 <= x < tilemap.width:
-            tile = tilemap.value[y][x]
-            if ("victoire" in tile.proprietes) and tile.proprietes["victoire"]:
-                self.jeu.changer_etat(EtatVictoire(self.jeu))
+
+        # Même logique que Niveau().collision()
+        gauche = int(j.pos.x // 16)
+        droite = int((j.pos.x + j.width - 0.001) // 16)
+        haut = int(j.pos.y // 16)
+        bas = int((j.pos.y + j.height - 0.001) // 16)
+
+        for y in range(haut, bas + 1):
+            for x in range(gauche, droite + 1):
+                if x < 0 or x >= tilemap.width:
+                    continue
+                if y < 0 or y >= tilemap.height:
+                    continue
+                tile = tilemap.value[y][x]
+
+                if tile.proprietes['victoire']:
+                    self.jeu.changer_etat(EtatVictoire(self.jeu))
+                    return
 
 class EtatDefaite(Etat):
 
