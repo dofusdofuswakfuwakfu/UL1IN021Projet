@@ -16,6 +16,7 @@ class Jeu:
 
         # Fenêtre
         self.width, self.height = ECRAN
+        self.ecran = pygame.Surface(ECRAN) # Écran = 256x240 sans upscale
         self.fenetre = pygame.display.set_mode(ECRAN)
         pygame.display.set_caption("Plumber Bros: GOTY")
 
@@ -24,6 +25,7 @@ class Jeu:
 
         # Statut
         self.en_cours = True
+        self.plein_ecran = False
 
         # Niveaux (On part du principe qu'il y en a)
         nivs_dir = Path(BASE_DIR, "serveur_web/niveaux")
@@ -47,7 +49,7 @@ class Jeu:
         # TODO: Méthode pour afficher un texte non centré, pour score etc
         txt_aff = self.police.render(message, True, "white")
         rect = txt_aff.get_rect(center=(self.width // 2, y))
-        self.fenetre.blit(txt_aff, rect)
+        self.ecran.blit(txt_aff, rect)
 
     def executer(self):
         """ Lance la boucle du jeu. """
@@ -59,14 +61,43 @@ class Jeu:
                     self.en_cours = False
                     sys.exit()
                 else:
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_F11: # XXX: À mettre dans le menu + tard
+                            self.basculer_plein_ecran()
                     self.etat.gerer_event(event)
 
             self.etat.update(dt)
-            self.fenetre.fill((25, 25, 25))
-            self.etat.afficher(self.fenetre)
+            self.ecran.fill((25, 25, 25))
+            self.etat.afficher(self.ecran)
+            self.afficher_ecran()
             pygame.display.flip()
 
         pygame.quit()
+
+    def basculer_plein_ecran(self):
+        """ Active ou désactive le plein écran. """
+        self.plein_ecran = not self.plein_ecran
+
+        if self.plein_ecran:
+            self.fenetre = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+        else:
+            self.fenetre = pygame.display.set_mode(ECRAN)
+    
+    def afficher_ecran(self):
+        """ Affiche le jeu à la bonne échelle. """
+        largeur, hauteur = self.fenetre.get_size()
+
+        echelle = min(largeur // self.width, hauteur // self.height)
+        echelle = max(echelle, 1)
+
+        taille = (self.width * echelle, self.height * echelle)
+        image = pygame.transform.scale(self.ecran, taille)
+
+        x = (largeur - taille[0]) // 2
+        y = (hauteur - taille[1]) // 2
+
+        self.fenetre.fill((0, 0, 0))
+        self.fenetre.blit(image, (x, y))
 
 
 if __name__ == "__main__":
