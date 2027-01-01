@@ -9,7 +9,7 @@ var largeurInput = document.getElementById("canvasWidth");
 var tailleBloc = 16; // 16 dans le jeu, mais sera re-adapté ici
 var w = 0;
 var h = 0;
-var n_lig = 16; // FIXE
+var n_lig = 15; // FIXE
 var n_col = Number(largeurInput.value);
 
 var grille = false;
@@ -75,6 +75,7 @@ function adapter_canvas() {
     zone.style.width = w + "px";
     zone.style.height = h + "px";
 
+    afficher_grille();
     afficher_blocs();
 }
 
