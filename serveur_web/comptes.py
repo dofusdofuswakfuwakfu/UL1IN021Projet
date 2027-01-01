@@ -27,10 +27,11 @@ class Comptes:
             cpt_score_c         INT,
             PRIMARY KEY         (cpt_pseudo)
         );""")
+        self.creer_inconnu()
+        self.con.execute("PRAGMA foreign_keys = ON")
 
     def __str__(self) -> list:
-        """ Affiche l'ensemble de comptes crées sur le site.
-        """
+        """ Affiche l'ensemble de comptes crées sur le site. """
         res = self.cur.execute("SELECT * FROM Compte")
         return str(res.fetchall())
 
@@ -40,11 +41,13 @@ class Comptes:
             Retourne False si le pseudo est déjà dans la base de données,
             True sinon.
         """
+        if pseudo.lower().strip() == 'inconnu':
+            return False
 
         # Verification de l'unicité du pseudo
         res = self.cur.execute("SELECT * FROM Compte \
                                 WHERE LOWER(cpt_pseudo) = :pseudo", \
-                                {'pseudo' : pseudo.lower()})
+                                {'pseudo': pseudo.lower().strip()})
         if res.fetchall() != []:
             return False
 
@@ -54,19 +57,40 @@ class Comptes:
         self.con.commit()
         return True
 
+    def creer_inconnu(self) -> None:
+        """ Crée le compte fantôme s'il n'existe pas déjà. """
+        self.cur.execute("""INSERT OR IGNORE INTO Compte
+                        VALUES ('inconnu', NULL, 0, 0)""")
+        self.con.commit()
+
     def supprimer(self, pseudo: str) -> bool:
         """ Supprime un compte depuis son pseudo.
             Retourne True si la suppression est réussie, False sinon.
-            
-            TODO: mettre à jour la base de données niveaux
-            lorsque le compte est supprimé.
         """
-        params = {'pseudo' : pseudo}
-        # TODO: supprimer les tickets associé à l'utilisateur
-        res = self.cur.execute("DELETE FROM Compte WHERE cpt_pseudo = :pseudo", params)
+        if pseudo.lower().strip() == 'inconnu':
+            return False
+
+        params = {'pseudo': pseudo.lower().strip()}
+
+        # Transfert des niveaux vers le compte fantôme
+        self.cur.execute("""UPDATE Niveaux
+                        SET niv_createur = 'inconnu'
+                        WHERE niv_createur = :pseudo
+                        """, params)
+
+        # Suppression des tickets
+        self.cur.execute("""DELETE FROM Ticket 
+                        WHERE pseudo = :pseudo""", params)
+
+        # Suppression du compte
+        res = self.cur.execute("""DELETE FROM Compte 
+                                WHERE cpt_pseudo = :pseudo 
+                                """, params)
+
         self.con.commit()
-        return True
-    
+
+        return res.rowcount > 0
+
     # XXX: créer un compte devrait probablement donner un ticket à l'utilisateur
     def nouveau_ticket(self, pseudo: str) -> uuid.UUID:
         ticket = uuid.uuid7()
@@ -83,10 +107,13 @@ class Comptes:
         si le pseudo et le mot de passe correspondent dans la BD, None 
         sinon.
         """
+        if pseudo.lower().strip() == 'inconnu':
+            return None
+
         print("un petit login")
         res = self.cur.execute("""SELECT * FROM Compte WHERE
                                 (cpt_pseudo = :pseudo)
-                                """, {'pseudo' : pseudo})
+                                """, {'pseudo': pseudo.lower().strip()})
         cpt_user = res.fetchone()
         if cpt_user == None:
             return None
