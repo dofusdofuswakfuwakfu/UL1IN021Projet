@@ -10,7 +10,7 @@ ph = PasswordHasher()
 
 class Comptes:
     def __init__(self, database) -> None:
-        self.con = sqlite3.connect(Path(BASE_DIR, database))
+        self.con = sqlite3.connect(Path(BASE_DIR, database),  check_same_thread=False)
         self.cur = self.con.cursor()
 
         self.cur.execute("""
@@ -123,6 +123,35 @@ class Comptes:
             return self.nouveau_ticket(pseudo)
         except Exception:
             return None
+
+    def obtenir_pseudo(self, ticket: str) -> str:
+        """ Retourne un pseudo à partir de son ticket. """
+        try:
+            ticket = uuid.UUID(ticket).bytes
+        except:
+            return 'inconnu'
+
+        params = {'ticket': ticket}
+        res = self.cur.execute("""SELECT pseudo FROM Ticket
+                                WHERE token = :ticket
+                                """, params)
+
+        ligne = res.fetchone()
+        if ligne == None:
+            return 'inconnu'
+        return ligne[0]
+    
+    def supprimer_ticket(self, ticket: str) -> None:
+        """ Supprime un ticket. """
+        try:
+            ticket = uuid.UUID(ticket).bytes
+        except:
+            return
+
+        params = {'ticket': ticket}
+        self.cur.execute("""DELETE FROM Ticket
+                        WHERE token = :ticket""", params)
+        self.con.commit()
 
 # Tests
 if __name__ == '__main__':

@@ -144,7 +144,7 @@ class NiveauBD:
 # Mais pour seulement deux tables je pense qu'il n'y en a pas besoin
 
     def __init__(self, database) -> None:
-        self.con = sqlite3.connect(Path(BASE_DIR, database))
+        self.con = sqlite3.connect(Path(BASE_DIR, database), check_same_thread=False)
         self.cur = self.con.cursor()
 
         self.cur.execute("""CREATE TABLE IF NOT EXISTS Niveaux(
