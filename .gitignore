@@ -1,4 +1,9 @@
+# Cache python
 __pycache__/**
 __pycache__/
-**.db
-**.csv
+
+# Base de données
+*.db
+
+# Niveaux ajoutés via le site
+*.csv
